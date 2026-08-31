@@ -33,7 +33,7 @@ function AnsUI:CreateWindow(config)
 
         local ConfirmFrame = Instance.new("Frame")
         ConfirmFrame.Size = UDim2.new(0, 300, 0, 130)
-        ConfirmFrame.Position = UDim2.new(0.5, -150, 0.2, -20)
+        ConfirmFrame.Position = UDim2.new(0.5, -150, 0.2, -50)
         ConfirmFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
         ConfirmFrame.BorderSizePixel = 0
         ConfirmFrame.Parent = ConfirmGui
@@ -47,7 +47,6 @@ function AnsUI:CreateWindow(config)
         Stroke.Thickness = 1.5
         Stroke.Parent = ConfirmFrame
 
-        ConfirmFrame.Position = UDim2.new(0.5, -150, 0.2, -50)
         TweenService:Create(ConfirmFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
             Position = UDim2.new(0.5, -150, 0.2, 0)
         }):Play()
@@ -286,7 +285,7 @@ function AnsUI:CreateWindow(config)
     end)
 
     ---------------------------------------------------------
-    -- 3. HIỆU ỨNG ANIS TRANSITION
+    -- 3. HIỆU ỨNG TRANSITION & TOGGLE
     ---------------------------------------------------------
     local uiVisible = true
     local function SetUIState(visible)
@@ -456,15 +455,14 @@ function AnsUI:CreateWindow(config)
     end)
 
     ---------------------------------------------------------
-    -- 6. BỘ HÀM TẠO COMPONENT (CÓ HIỆU ỨNG TƯƠNG TÁC)
+    -- 6. BỘ HÀM TẠO COMPONENT
     ---------------------------------------------------------
     local UIBuilder = {}
 
-    -- LABEL 1: Label chính (Có tiêu đề ở trên, văn bản ở dưới)
     function UIBuilder.CreateLabel(parent, opt)
         opt = opt or {}
-        local titleText = opt.Name or opt.Title or "Label Title"
-        local bodyText = opt.Text or opt.SubText or "Mô tả văn bản ở đây"
+        local titleLblText = opt.Name or opt.Title or "Label Title"
+        local bodyLblText = opt.Text or opt.SubText or "Mô tả văn bản ở đây"
         local titleColor = opt.TitleColor or themeColor
         local textColor = opt.Color or Color3.fromRGB(200, 200, 220)
 
@@ -478,7 +476,7 @@ function AnsUI:CreateWindow(config)
         local TitleLbl = Instance.new("TextLabel")
         TitleLbl.Size = UDim2.new(1, -16, 0, 20)
         TitleLbl.Position = UDim2.new(0, 8, 0, 5)
-        TitleLbl.Text = titleText
+        TitleLbl.Text = titleLblText
         TitleLbl.TextColor3 = titleColor
         TitleLbl.TextSize = 12
         TitleLbl.Font = Enum.Font.SourceSansBold
@@ -489,7 +487,7 @@ function AnsUI:CreateWindow(config)
         local BodyLbl = Instance.new("TextLabel")
         BodyLbl.Size = UDim2.new(1, -16, 0, 18)
         BodyLbl.Position = UDim2.new(0, 8, 0, 23)
-        BodyLbl.Text = bodyText
+        BodyLbl.Text = bodyLblText
         BodyLbl.TextColor3 = textColor
         BodyLbl.TextSize = 11
         BodyLbl.Font = Enum.Font.SourceSans
@@ -507,7 +505,6 @@ function AnsUI:CreateWindow(config)
         return LabelObj
     end
 
-    -- LABEL 2: LabelT (Chỉ có dòng văn bản ngắn/thuần text)
     function UIBuilder.CreateLabelT(parent, opt)
         opt = opt or {}
         local textContent = opt.Name or opt.Text or "Text Label"
@@ -538,7 +535,9 @@ function AnsUI:CreateWindow(config)
     end
 
     function UIBuilder.CreateSlider(parent, opt)
-        local minVal, maxVal = opt.Range[1], opt.Range[2]
+        opt = opt or {}
+        local range = opt.Range or {0, 100}
+        local minVal, maxVal = range[1], range[2]
         local defaultVal = opt.DefaultValue or minVal
         local currVal = defaultVal
 
@@ -657,6 +656,7 @@ function AnsUI:CreateWindow(config)
     end
 
     function UIBuilder.CreateToggle(parent, opt)
+        opt = opt or {}
         local defaultState = opt.DefaultValue or false
         local state = defaultState
 
@@ -717,6 +717,7 @@ function AnsUI:CreateWindow(config)
     end
 
     function UIBuilder.CreateButton(parent, opt)
+        opt = opt or {}
         local Btn = Instance.new("TextButton")
         Btn.Size = UDim2.new(1, 0, 0, 32)
         Btn.Text = opt.Name or "Button"
@@ -741,7 +742,7 @@ function AnsUI:CreateWindow(config)
     end
 
     ---------------------------------------------------------
-    -- 7. HỆ THỐNG POPUP & NOTIFICATION (ANIMATED)
+    -- 7. POPUP & NOTIFICATION SYSTEM
     ---------------------------------------------------------
     local WindowObj = { 
         ScreenGui = ScreenGui,
@@ -762,8 +763,8 @@ function AnsUI:CreateWindow(config)
 
     function WindowObj:Notify(opt)
         opt = opt or {}
-        local title = opt.Title or "Thông báo"
-        local text = opt.Text or ""
+        local notifTitle = opt.Title or "Thông báo"
+        local notifText = opt.Text or ""
         local duration = opt.Duration or 3
 
         local notifList = NotifyContainer:GetChildren()
@@ -796,7 +797,7 @@ function AnsUI:CreateWindow(config)
         local NTitle = Instance.new("TextLabel")
         NTitle.Size = UDim2.new(1, -12, 0, 16)
         NTitle.Position = UDim2.new(0, 8, 0, 3)
-        NTitle.Text = title
+        NTitle.Text = notifTitle
         NTitle.TextColor3 = themeColor
         NTitle.TextSize = 11
         NTitle.Font = Enum.Font.SourceSansBold
@@ -807,7 +808,7 @@ function AnsUI:CreateWindow(config)
         local NText = Instance.new("TextLabel")
         NText.Size = UDim2.new(1, -12, 0, 14)
         NText.Position = UDim2.new(0, 8, 0, 18)
-        NText.Text = text
+        NText.Text = notifText
         NText.TextColor3 = Color3.fromRGB(220, 220, 220)
         NText.TextSize = 10
         NText.Font = Enum.Font.SourceSans
@@ -828,8 +829,8 @@ function AnsUI:CreateWindow(config)
 
     function WindowObj:PopUp(opt)
         opt = opt or {}
-        local title = opt.Title or "Xác nhận"
-        local text = opt.Text or "Bạn có chắc chắn muốn thực hiện hành động này?"
+        local popupTitle = opt.Title or "Xác nhận"
+        local popupText = opt.Text or "Bạn có chắc chắn muốn thực hiện hành động này?"
         local callback = opt.Callback
 
         local PopupGui = Instance.new("Frame")
@@ -852,7 +853,7 @@ function AnsUI:CreateWindow(config)
         local TitleLbl = Instance.new("TextLabel")
         TitleLbl.Size = UDim2.new(1, -16, 0, 20)
         TitleLbl.Position = UDim2.new(0, 8, 0, 6)
-        TitleLbl.Text = title
+        TitleLbl.Text = popupTitle
         TitleLbl.TextColor3 = themeColor
         TitleLbl.TextSize = 13
         TitleLbl.Font = Enum.Font.SourceSansBold
@@ -862,7 +863,7 @@ function AnsUI:CreateWindow(config)
         local TextLbl = Instance.new("TextLabel")
         TextLbl.Size = UDim2.new(1, -16, 0, 36)
         TextLbl.Position = UDim2.new(0, 8, 0, 28)
-        TextLbl.Text = text
+        TextLbl.Text = popupText
         TextLbl.TextColor3 = Color3.fromRGB(230, 230, 230)
         TextLbl.TextSize = 11
         TextLbl.Font = Enum.Font.SourceSans
@@ -882,31 +883,31 @@ function AnsUI:CreateWindow(config)
 
         Instance.new("UICorner", ConfirmBtn).CornerRadius = UDim.new(0, 5)
 
-        local CloseBtn = Instance.new("TextButton")
-        CloseBtn.Size = UDim2.new(0, 100, 0, 26)
-        CloseBtn.Position = UDim2.new(1, -125, 1, -34)
-        CloseBtn.Text = "ĐÓNG"
-        CloseBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
-        CloseBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
-        CloseBtn.Font = Enum.Font.SourceSansBold
-        CloseBtn.TextSize = 11
-        CloseBtn.Parent = PopupGui
+        local ClosePopupBtn = Instance.new("TextButton")
+        ClosePopupBtn.Size = UDim2.new(0, 100, 0, 26)
+        ClosePopupBtn.Position = UDim2.new(1, -125, 1, -34)
+        ClosePopupBtn.Text = "ĐÓNG"
+        ClosePopupBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+        ClosePopupBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
+        ClosePopupBtn.Font = Enum.Font.SourceSansBold
+        ClosePopupBtn.TextSize = 11
+        ClosePopupBtn.Parent = PopupGui
 
-        Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 5)
+        Instance.new("UICorner", ClosePopupBtn).CornerRadius = UDim.new(0, 5)
 
         ConfirmBtn.MouseButton1Click:Connect(function()
             if callback then callback(true) end
             PopupGui:Destroy()
         end)
 
-        CloseBtn.MouseButton1Click:Connect(function()
+        ClosePopupBtn.MouseButton1Click:Connect(function()
             if callback then callback(false) end
             PopupGui:Destroy()
         end)
     end
 
     ---------------------------------------------------------
-    -- 8. KHỞI TẠO DỮ LIỆU ĐĂNG KÝ NGOÀI FRAMEWORK
+    -- 8. TẠO CARD TAB & CÀI ĐẶT
     ---------------------------------------------------------
     function WindowObj:AddSettingLabel(opt) return UIBuilder.CreateLabel(SettingsPage, opt) end
     function WindowObj:AddSettingLabelT(opt) return UIBuilder.CreateLabelT(SettingsPage, opt) end
@@ -1007,4 +1008,3 @@ function AnsUI:CreateWindow(config)
     return WindowObj
 end
 
-return AnsUI
