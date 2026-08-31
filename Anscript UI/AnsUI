@@ -1008,3 +1008,5 @@ function AnsUI:CreateWindow(config)
     return WindowObj
 end
 
+-- TRẢ VỀ BẢNG ANSUI KHI THỰC THI QUA LOADSTRING
+return AnsUI
