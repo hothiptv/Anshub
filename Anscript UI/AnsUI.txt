@@ -1,253 +1,66 @@
+local AnsUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/hothiptv/Anshub/main/AnsUI"))()
 
-Sử dụng loadstring để nhúng mã nguồn framework từ đường dẫn Web/GitHub:
-local AnsUI = loadstring(game:HttpGet(" https://github.com/hothiptv/Anshub/raw/refs/heads/main/Anscript%20UI/AnsUI"))()
-
-Hàm AnsUI:CreateWindow(config)
-Tạo cửa sổ giao diện chính của Script.
- * Tham số (config - Bảng):
-   * Name (string): Tên hiển thị ở góc trên bên trái UI. Mặc định: "Ans Admin".
-   * Author (string): Tên tác giả hiển thị ở màn hình Welcome. Mặc định: "Hothiptv".
-   * Tag (string): Nhãn phiên bản nằm cạnh tên UI. Mặc định: "v2.7".
-   * ThemeColor (Color3): Màu chủ đạo của UI (viền, nút bấm, thông báo). Mặc định: Color3.fromRGB(60, 120, 255).
- * Ví dụ mẫu:
+-- 1. TAO CUO SO
 local Window = AnsUI:CreateWindow({
-    Name = "Ans Admin Hub",
-    Author = "Nguyễn Trọng An",
-    Tag = "v2.7 Mobile",
-    ThemeColor = Color3.fromRGB(0, 200, 255)
+    Name = "Anscript Admin",
+    Author = "Hothiptv",
+    Tag = "v0.1 BETA",
+    ThemeColor = Color3.fromRGB(60, 120, 255)
 })
 
-2. QUẢN LÝ CỬA SỔ (WINDOW METHODS)
-Các hàm hệ thống thao tác trực tiếp trên biến Window:
-| Hàm / Method | Tham số | Mô tả |
-|---|---|---|
-| Window:SetTag(text, color) | text (string), color (Color3) | Thay đổi nội dung và màu sắc của thẻ Tag trên Topbar đè lên cấu hình mặc định. |
-| Window:SetThemeColor(color) | color (Color3) | Cập nhật màu chủ đạo của toàn bộ hệ thống UI ngay lập tức. |
-| Window:Notify(opt) | opt (table) | Hiển thị thông báo nhanh xuất hiện ở cạnh trên màn hình. |
-| Window:PopUp(opt) | opt (table) | Hiển thị hộp thoại Modal yêu cầu xác nhận (Đồng ý / Hủy). |
-| Window:SaveConfig(file, data) | file (string), data (table) | Mã hóa bảng data thành định dạng JSON và lưu vào ExecutorStorage. |
-| Window:LoadConfig(file) | file (string) | Giải mã file JSON đã lưu thành bảng Lua Data. Trả về nil nếu không tồn tại. |
-3. HỆ THỐNG PHÂN TRANG (CARD TAB)
-Giao diện sử dụng thiết kế Grid Layout. Mỗi chức năng chính sẽ nằm trong một Thẻ (Card).
-Hàm Window:CreateCardTab(opt)
-Tạo một Tab dạng Card mới trên lưới hiển thị.
- * Tham số (opt - Bảng):
-   * Name (string): Tên thẻ hiển thị.
-   * Icon (string): ID hình ảnh trên Roblox (ví dụ: "6031075931").
- * Ví dụ mẫu:
-local PlayerTab = Window:CreateCardTab({
-    Name = "Nhân vật",
-    Icon = "6031075931"
+-- 2. TAO CARD TAB
+local HomeTab = Window:CreateCardTab({
+    Name = "Home",
+    Icon = "rbxassetid://6031075931"
 })
 
-local CombatTab = Window:CreateCardTab({
-    Name = "Chiến đấu",
-    Icon = "6031075931"
-})
-
-4. CÁC THÀNH PHẦN GIAO DIỆN (COMPONENTS)
-Các thành phần dưới đây có thể thêm vào từng Tab (CardTab) hoặc trang Cài đặt (Window với tiền tố AddSetting...).
-A. Label / Text Label (Nhãn văn bản)
-1. Label Tiêu đề & Mô tả (CreateLabel)
-Hiển thị ô thông tin gồm 2 dòng văn bản (Tiêu đề + Nội dung chi tiết).
- * Cấu hình:
-   * Name (string): Tiêu đề dòng trên.
-   * Text (string): Nội dung chi tiết dòng dưới.
-   * TitleColor (Color3): Màu tiêu đề.
-   * Color (Color3): Màu văn bản chi tiết.
-local InfoLabel = PlayerTab:CreateLabel({
-    Name = "Trạng thái Script",
-    Text = "Đang kết nối tới Server...",
+-- 3. CAC THANH PHAN TRONG TAB
+-- Label / LabelT
+HomeTab:CreateLabel({
+    Name = "Tieu de Label",
+    Text = "Noi dung mo ta chi tiet",
     TitleColor = Color3.fromRGB(0, 255, 120),
     Color = Color3.fromRGB(200, 200, 200)
 })
 
--- Các hàm thao tác động với Label:
-InfoLabel:SetText("Trạng thái mới")     -- Đổi tiêu đề
-InfoLabel:SetSubText("Đã kết nối!")    -- Đổi mô tả
-InfoLabel:SetTitleColor(Color3.fromRGB(255, 0, 0)) -- Đổi màu tiêu đề
-InfoLabel:SetColor(Color3.fromRGB(255, 255, 255))  -- Đổi màu mô tả
-
-2. Text Label đơn thuần (CreateLabelT)
-Dùng để ghi chú nhanh 1 dòng ngắn gọn.
-PlayerTab:CreateLabelT({
-    Name = "* Lưu ý: Bật Hack có thể bị Kick khỏi Game",
+HomeTab:CreateLabelT({
+    Name = "Text Nhanh / Luu Y",
     Color = Color3.fromRGB(255, 100, 100)
 })
 
-B. Button (Nút thực thi)
-Tạo nút bấm để kích hoạt hàm xử lý.
- * Cấu hình:
-   * Name (string): Nhãn hiển thị trên nút.
-   * Callback (function): Hàm sẽ thực thi khi nhấn nút.
-PlayerTab:CreateButton({
-    Name = "Hồi máu (Reset Character)",
+-- Line / Divider
+HomeTab:CreateLine()
+
+-- Button
+HomeTab:CreateButton({
+    Name = "Nut Bam Test",
     Callback = function()
-        local char = game.Players.LocalPlayer.Character
-        if char and char:FindFirstChild("Humanoid") then
-            char.Humanoid.Health = 0
-        end
+        print("Nut da duoc bam!")
     end
 })
 
-C. Toggle (Công tắc Bật / Tắt)
-Tạo công tắc lưu trạng thái Đúng/Sai (true/false). Hỗ trợ nút Reset về trạng thái mặc định và tự động khôi phục khi Respawn.
- * Cấu hình:
-   * Name (string): Tên công tắc.
-   * DefaultValue (boolean): Trạng thái ban đầu (true hoặc false).
-   * Callback (function): Trả về tham số state kiểu boolean.
-PlayerTab:CreateToggle({
-    Name = "Tự động nhặt đồ (Auto Pick)",
+-- Toggle
+HomeTab:CreateToggle({
+    Name = "Bat/Tat Tinh Nang",
     DefaultValue = false,
-    Callback = function(state)
-        if state then
-            print("Đã BẬT Auto Pick")
-        else
-            print("Đã TẮT Auto Pick")
-        end
+    Callback = function(Value)
+        print("Trang thai Toggle:", Value)
     end
 })
 
-D. Slider (Thanh trượt giá trị số)
-Tạo thanh trượt điều chỉnh chỉ số dạng số nguyên. Hỗ trợ hiệu ứng kéo mượt, nút Reset về giá trị gốc và tự khôi phục chỉ số khi Respawn.
- * Cấu hình:
-   * Name (string): Tên thanh trượt.
-   * Range (table): Bảng gồm 2 phần tử {Giá_Trị_Nhỏ_Nhất, Giá_Trị_Lớn_Nhất}.
-   * DefaultValue (number): Giá trị mặc định ban đầu.
-   * Callback (function): Trả về giá trị số value được chọn.
-PlayerTab:CreateSlider({
-    Name = "Tốc độ di chuyển (WalkSpeed)",
-    Range = {16, 250},
-    DefaultValue = 16,
-    Callback = function(value)
-        local char = game.Players.LocalPlayer.Character
-        if char and char:FindFirstChild("Humanoid") then
-            char.Humanoid.WalkSpeed = value
-        end
-    end
-})
-
-5. HỘP THOẠI HỆ THỐNG (NOTIFY & POPUP)
-Thông báo nhanh (Notification)
-Window:Notify({
-    Title = "Thành công",
-    Text = "Đã lưu thông số cấu hình!",
-    Duration = 3 -- Thời gian hiển thị (giây)
-})
-
-Hộp thoại xác nhận (PopUp Modal)
-Hiển thị hộp thoại nổi yêu cầu phản hồi từ người dùng.
-Window:PopUp({
-    Title = "Cảnh báo nguy hiểm",
-    Text = "Bạn có chắc chắn muốn xóa toàn bộ dữ liệu đã lưu?",
-    Callback = function(confirmed)
-        if confirmed then
-            print("Người dùng bấm: XÁC NHẬN")
-        else
-            print("Người dùng bấm: ĐÓNG / HỦY")
-        end
-    end
-})
-
-6. TRANG CÀI ĐẶT TỰ ĐỘNG (SETTINGS PAGE)
-Mọi thuộc tính của trang Settings có cú pháp tương tự CardTab, chỉ cần thay đổi tiền tố hàm thành AddSetting...:
--- Thêm Toggle vào trang Settings
-Window:AddSettingToggle({
-    Name = "Tự động ẩn UI khi vào Game",
-    DefaultValue = false,
-    Callback = function(state)
-        print("Cài đặt ẩn UI:", state)
-    end
-})
-
--- Thêm Button vào trang Settings
-Window:AddSettingButton({
-    Name = "Xóa toàn bộ Cache",
-    Callback = function()
-        Window:Notify({Title = "Cache", Text = "Đã dọn dẹp bộ nhớ tạm!"})
-    end
-})
-
-7. CODE MẪU BẢN HOÀN CHỈNH (COMPLETE EXAMPLE)
-Dưới đây là một Script hoàn chỉnh tích hợp tất cả các thành phần của AnsUI v2.7:
-local AnsUI = loadstring(game:HttpGet("YOUR_RAW_URL_HERE"))()
-
--- 1. Tạo Cửa sổ
-local Window = AnsUI:CreateWindow({
-    Name = "Ans Super Hub",
-    Author = "Nguyễn Trọng An",
-    Tag = "v2.7 Premium",
-    ThemeColor = Color3.fromRGB(0, 170, 255)
-})
-
--- 2. Tạo các Card Tab
-local MainTab = Window:CreateCardTab({ Name = "Chính", Icon = "6031075931" })
-local MiscTab = Window:CreateCardTab({ Name = "Khác", Icon = "6031075931" })
-
--- 3. Đưa Element vào Tab Chính
-MainTab:CreateLabel({
-    Name = "Hệ thống Player",
-    Text = "Điều chỉnh các chỉ số vật lý của nhân vật",
-    TitleColor = Color3.fromRGB(0, 255, 150)
-})
-
-MainTab:CreateSlider({
-    Name = "Tốc độ chạy",
-    Range = {16, 200},
-    DefaultValue = 16,
-    Callback = function(val)
-        game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = val
-    end
-})
-
-MainTab:CreateSlider({
-    Name = "Lực nhảy",
-    Range = {50, 300},
+-- Slider
+HomeTab:CreateSlider({
+    Name = "Dieu Chinh Gia Tri",
+    Range = {0, 100},
     DefaultValue = 50,
-    Callback = function(val)
-        game.Players.LocalPlayer.Character.Humanoid.JumpPower = val
+    Callback = function(Value)
+        print("Gia tri Slider:", Value)
     end
 })
 
-MainTab:CreateToggle({
-    Name = "Nhảy không giới hạn (Inf Jump)",
-    DefaultValue = false,
-    Callback = function(state)
-        _G.InfJump = state
-    end
-})
-
--- 4. Đưa Element vào Tab Khác
-MiscTab:CreateButton({
-    Name = "Hiển thị PopUp",
-    Callback = function()
-        Window:PopUp({
-            Title = "Thử nghiệm PopUp",
-            Text = "Tính năng này hoạt động bình thường chứ?",
-            Callback = function(ans)
-                if ans then
-                    Window:Notify({Title = "Phản hồi", Text = "Bạn đã chọn Xác nhận!"})
-                end
-            end
-        })
-    end
-})
-
--- 5. Cài đặt hệ thống
-Window:AddSettingButton({
-    Name = "Lưu cấu hình hiện tại",
-    Callback = function()
-        local configData = { Speed = 100 }
-        if Window:SaveConfig("AnsConfig", configData) then
-            Window:Notify({Title = "Config", Text = "Đã lưu cấu hình thành công!"})
-        end
-    end
-})
-
--- Thông báo kích hoạt thành công
+-- 4. THONG BAO (NOTIFY)
 Window:Notify({
-    Title = "AnsUI v2.7",
-    Text = "Đã tải thành công giao diện!",
-    Duration = 4
+    Title = "Thong Bao",
+    Text = "Noi dung thong bao hien thi",
+    Duration = 3
 })
-
