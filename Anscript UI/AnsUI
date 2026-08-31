@@ -1,5 +1,5 @@
 ---------------------------------------------------------
--- ANS UI FRAMEWORK V2.8.5 (POWERED BY ANSUI & HOTHIPTV)
+-- ANS UI FRAMEWORK V2.8.6 (OPTIMIZED EDITION)
 ---------------------------------------------------------
 local AnsUI = {
     Author = "Hothiptv",
@@ -15,7 +15,7 @@ local Players = game:GetService("Players")
 
 local LocalPlayer = Players.LocalPlayer or Players:GetPropertyChangedSignal("LocalPlayer"):Wait()
 
--- HÀM HIỆU ỨNG NẢY LẦN LƯỢT CHO CÁC PHẦN TỬ TRONG DANH SÁCH/TRANG
+-- HÀM HIỆU ỨNG NẢY CHO CÁC PHẦN TỬ
 local function AnimateListItems(container, delayStep)
     delayStep = delayStep or 0.04
     local children = container:GetChildren()
@@ -25,16 +25,16 @@ local function AnimateListItems(container, delayStep)
         if item:IsA("GuiObject") and item.Visible then
             index = index + 1
             local originalSize = item.Size
-            local originalPos = item.Position
+            local originalTransparency = item.BackgroundTransparency
             
-            item.Size = UDim2.new(originalSize.X.Scale, originalSize.X.Offset * 0.8, originalSize.Y.Scale, originalSize.Y.Offset * 0.8)
-            item.Transparency = item.Transparency + 0.3
+            item.Size = UDim2.new(originalSize.X.Scale, originalSize.X.Offset * 0.85, originalSize.Y.Scale, originalSize.Y.Offset * 0.85)
+            item.BackgroundTransparency = math.min(1, originalTransparency + 0.2)
             
             task.delay(index * delayStep, function()
                 if item and item.Parent then
-                    TweenService:Create(item, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                    TweenService:Create(item, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
                         Size = originalSize,
-                        Transparency = item.Transparency - 0.3
+                        BackgroundTransparency = originalTransparency
                     }):Play()
                 end
             end)
@@ -49,17 +49,13 @@ function AnsUI:CreateWindow(config)
     local themeColor = config.ThemeColor or Color3.fromRGB(60, 120, 255)
     local configFileName = config.ConfigFile or "AnsUI_Config.json"
 
-    ---------------------------------------------------------
-    -- DỌN DẸP UI CŨ NẾU CÓ
-    ---------------------------------------------------------
+    -- DỌN DẸP UI CŨ
     local oldUI = CoreGui:FindFirstChild("AnsUI_AdminScreen")
     if oldUI then
         oldUI:Destroy()
     end
 
-    ---------------------------------------------------------
-    -- TẠO SCREEN GUI MỚI & CONTAINER NOTIFICATION
-    ---------------------------------------------------------
+    -- SCREEN GUI & NOTIFICATION CONTAINER
     local ScreenGui = Instance.new("ScreenGui")
     ScreenGui.Name = "AnsUI_AdminScreen"
     ScreenGui.Parent = CoreGui
@@ -86,7 +82,7 @@ function AnsUI:CreateWindow(config)
     RootCanvas.Parent = ScreenGui
 
     ---------------------------------------------------------
-    -- 1. NÚT NỔI TOGGLE
+    -- 1. NÚT TOGGLE NỔI (KÈM DỌN EVENT DRAG)
     ---------------------------------------------------------
     local ToggleUIBtn = Instance.new("TextButton")
     ToggleUIBtn.Name = "AnsUI_Toggle"
@@ -99,9 +95,7 @@ function AnsUI:CreateWindow(config)
     ToggleUIBtn.Font = Enum.Font.SourceSansBold
     ToggleUIBtn.Parent = ScreenGui
 
-    local ToggleCorner = Instance.new("UICorner")
-    ToggleCorner.CornerRadius = UDim.new(0.5, 0)
-    ToggleCorner.Parent = ToggleUIBtn
+    Instance.new("UICorner", ToggleUIBtn).CornerRadius = UDim.new(0.5, 0)
 
     local ToggleStroke = Instance.new("UIStroke")
     ToggleStroke.Color = themeColor
@@ -118,22 +112,28 @@ function AnsUI:CreateWindow(config)
     end)
 
     local draggingToggle, dragStartToggle, startPosToggle
+    local toggleInputChangedConn, toggleInputEndedConn
+
     ToggleUIBtn.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             draggingToggle = true
             dragStartToggle = input.Position
             startPosToggle = ToggleUIBtn.Position
-        end
-    end)
-    ToggleUIBtn.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            draggingToggle = false
-        end
-    end)
-    UserInputService.InputChanged:Connect(function(input)
-        if draggingToggle and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            local delta = input.Position - dragStartToggle
-            ToggleUIBtn.Position = UDim2.new(startPosToggle.X.Scale, startPosToggle.X.Offset + delta.X, startPosToggle.Y.Scale, startPosToggle.Y.Offset + delta.Y)
+
+            toggleInputChangedConn = UserInputService.InputChanged:Connect(function(moveInput)
+                if draggingToggle and (moveInput.UserInputType == Enum.UserInputType.MouseMovement or moveInput.UserInputType == Enum.UserInputType.Touch) then
+                    local delta = moveInput.Position - dragStartToggle
+                    ToggleUIBtn.Position = UDim2.new(startPosToggle.X.Scale, startPosToggle.X.Offset + delta.X, startPosToggle.Y.Scale, startPosToggle.Y.Offset + delta.Y)
+                end
+            end)
+
+            toggleInputEndedConn = UserInputService.InputEnded:Connect(function(endInput)
+                if endInput.UserInputType == Enum.UserInputType.MouseButton1 or endInput.UserInputType == Enum.UserInputType.Touch then
+                    draggingToggle = false
+                    if toggleInputChangedConn then toggleInputChangedConn:Disconnect() end
+                    if toggleInputEndedConn then toggleInputEndedConn:Disconnect() end
+                end
+            end)
         end
     end)
 
@@ -149,9 +149,7 @@ function AnsUI:CreateWindow(config)
     MainFrame.ClipsDescendants = true
     MainFrame.Parent = RootCanvas
 
-    local MainCorner = Instance.new("UICorner")
-    MainCorner.CornerRadius = UDim.new(0, 12)
-    MainCorner.Parent = MainFrame
+    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
 
     local MainStroke = Instance.new("UIStroke")
     MainStroke.Color = Color3.fromRGB(45, 45, 60)
@@ -164,9 +162,7 @@ function AnsUI:CreateWindow(config)
     Topbar.BorderSizePixel = 0
     Topbar.Parent = MainFrame
 
-    local TopbarCorner = Instance.new("UICorner")
-    TopbarCorner.CornerRadius = UDim.new(0, 12)
-    TopbarCorner.Parent = Topbar
+    Instance.new("UICorner", Topbar).CornerRadius = UDim.new(0, 12)
 
     local TitleContainer = Instance.new("Frame")
     TitleContainer.Size = UDim2.new(1, -80, 1, 0)
@@ -196,16 +192,14 @@ function AnsUI:CreateWindow(config)
     TopbarTag.Name = "TopbarTag"
     TopbarTag.AutomaticSize = Enum.AutomaticSize.X
     TopbarTag.Size = UDim2.new(0, 0, 0, 18)
-    TopbarTag.Text = "  " .. (config.Tag or "v2.8.5") .. "  "
+    TopbarTag.Text = "  " .. (config.Tag or "v2.8.6") .. "  "
     TopbarTag.TextColor3 = Color3.fromRGB(255, 255, 255)
     TopbarTag.TextSize = 10
     TopbarTag.Font = Enum.Font.SourceSansBold
     TopbarTag.BackgroundColor3 = themeColor
     TopbarTag.Parent = TitleContainer
 
-    local TagCorner = Instance.new("UICorner")
-    TagCorner.CornerRadius = UDim.new(0, 4)
-    TagCorner.Parent = TopbarTag
+    Instance.new("UICorner", TopbarTag).CornerRadius = UDim.new(0, 4)
 
     local TabHeaderContainer = Instance.new("Frame")
     TabHeaderContainer.Size = UDim2.new(1, -80, 1, 0)
@@ -248,9 +242,7 @@ function AnsUI:CreateWindow(config)
     CloseBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 48)
     CloseBtn.Parent = Topbar
 
-    local CloseCorner = Instance.new("UICorner")
-    CloseCorner.CornerRadius = UDim.new(0, 6)
-    CloseCorner.Parent = CloseBtn
+    Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 6)
 
     CloseBtn.MouseEnter:Connect(function()
         TweenService:Create(CloseBtn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(220, 60, 60), TextColor3 = Color3.fromRGB(255, 255, 255)}):Play()
@@ -274,23 +266,30 @@ function AnsUI:CreateWindow(config)
         TweenService:Create(SettingsBtn, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(200, 200, 220), Rotation = 0}):Play()
     end)
 
+    -- KÉO CỬA SỔ MAIN FRAME (TỐI ƯU EVENT DISCONNECT)
     local draggingWindow, dragStartWin, startPosWin
+    local winInputChangedConn, winInputEndedConn
+
     Topbar.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             draggingWindow = true
             dragStartWin = input.Position
             startPosWin = MainFrame.Position
-        end
-    end)
-    Topbar.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            draggingWindow = false
-        end
-    end)
-    UserInputService.InputChanged:Connect(function(input)
-        if draggingWindow and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            local delta = input.Position - dragStartWin
-            MainFrame.Position = UDim2.new(startPosWin.X.Scale, startPosWin.X.Offset + delta.X, startPosWin.Y.Scale, startPosWin.Y.Offset + delta.Y)
+
+            winInputChangedConn = UserInputService.InputChanged:Connect(function(moveInput)
+                if draggingWindow and (moveInput.UserInputType == Enum.UserInputType.MouseMovement or moveInput.UserInputType == Enum.UserInputType.Touch) then
+                    local delta = moveInput.Position - dragStartWin
+                    MainFrame.Position = UDim2.new(startPosWin.X.Scale, startPosWin.X.Offset + delta.X, startPosWin.Y.Scale, startPosWin.Y.Offset + delta.Y)
+                end
+            end)
+
+            winInputEndedConn = UserInputService.InputEnded:Connect(function(endInput)
+                if endInput.UserInputType == Enum.UserInputType.MouseButton1 or endInput.UserInputType == Enum.UserInputType.Touch then
+                    draggingWindow = false
+                    if winInputChangedConn then winInputChangedConn:Disconnect() end
+                    if winInputEndedConn then winInputEndedConn:Disconnect() end
+                end
+            end)
         end
     end)
 
@@ -298,8 +297,9 @@ function AnsUI:CreateWindow(config)
         TabHeaderText.Text = tabName
         TabHeaderIcon.Image = "rbxassetid://" .. tostring(iconId or "6031075931")
         
-        TweenService:Create(TitleContainer, TweenInfo.new(0.15), {Position = UDim2.new(0, 12, 0, -10)}):Play()
-        task.wait(0.15)
+        local twOut = TweenService:Create(TitleContainer, TweenInfo.new(0.15), {Position = UDim2.new(0, 12, 0, -10)})
+        twOut:Play()
+        twOut.Completed:Wait()
         TitleContainer.Visible = false
 
         TabHeaderContainer.Position = UDim2.new(0, 12, 0, 10)
@@ -315,8 +315,9 @@ function AnsUI:CreateWindow(config)
     end
 
     local function SwitchToMainWindowHeader()
-        TweenService:Create(TabHeaderContainer, TweenInfo.new(0.15), {Position = UDim2.new(0, 12, 0, 10)}):Play()
-        task.wait(0.15)
+        local twOut = TweenService:Create(TabHeaderContainer, TweenInfo.new(0.15), {Position = UDim2.new(0, 12, 0, 10)})
+        twOut:Play()
+        twOut.Completed:Wait()
         TabHeaderContainer.Visible = false
 
         TitleContainer.Position = UDim2.new(0, 12, 0, -10)
@@ -352,8 +353,9 @@ function AnsUI:CreateWindow(config)
 
     ToggleUIBtn.MouseButton1Click:Connect(function() SetUIState(not uiVisible) end)
     CloseBtn.MouseButton1Click:Connect(function() 
-        TweenService:Create(MainFrame, TweenInfo.new(0.2), {Size = UDim2.new(0, 0, 0, 0)}):Play()
-        task.wait(0.2)
+        local tw = TweenService:Create(MainFrame, TweenInfo.new(0.2), {Size = UDim2.new(0, 0, 0, 0)})
+        tw:Play()
+        tw.Completed:Wait()
         ScreenGui:Destroy() 
     end)
 
@@ -382,9 +384,7 @@ function AnsUI:CreateWindow(config)
     ReturnBtn.Visible = false
     ReturnBtn.Parent = BottomBar
 
-    local ReturnCorner = Instance.new("UICorner")
-    ReturnCorner.CornerRadius = UDim.new(0, 6)
-    ReturnCorner.Parent = ReturnBtn
+    Instance.new("UICorner", ReturnBtn).CornerRadius = UDim.new(0, 6)
 
     ReturnBtn.MouseEnter:Connect(function()
         TweenService:Create(ReturnBtn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(240, 70, 70)}):Play()
@@ -398,9 +398,7 @@ function AnsUI:CreateWindow(config)
     WelcomeFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 34)
     WelcomeFrame.Parent = ContentArea
 
-    local WelcomeCorner = Instance.new("UICorner")
-    WelcomeCorner.CornerRadius = UDim.new(0, 8)
-    WelcomeCorner.Parent = WelcomeFrame
+    Instance.new("UICorner", WelcomeFrame).CornerRadius = UDim.new(0, 8)
 
     local WelcomeTitle = Instance.new("TextLabel")
     WelcomeTitle.Size = UDim2.new(1, 0, 0, 30)
@@ -432,9 +430,7 @@ function AnsUI:CreateWindow(config)
     StartBtn.BackgroundColor3 = themeColor
     StartBtn.Parent = WelcomeFrame
 
-    local StartCorner = Instance.new("UICorner")
-    StartCorner.CornerRadius = UDim.new(0, 8)
-    StartCorner.Parent = StartBtn
+    Instance.new("UICorner", StartBtn).CornerRadius = UDim.new(0, 8)
 
     StartBtn.MouseEnter:Connect(function()
         TweenService:Create(StartBtn, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 162, 0, 41), Position = UDim2.new(0.5, -81, 1, -56)}):Play()
@@ -444,7 +440,7 @@ function AnsUI:CreateWindow(config)
     end)
 
     ---------------------------------------------------------
-    -- THANH TÌM KIẾM TÍNH NĂNG (SEARCH BAR)
+    -- THANH TÌM KIẾM TÍNH NĂNG
     ---------------------------------------------------------
     local SearchContainer = Instance.new("Frame")
     SearchContainer.Size = UDim2.new(1, 0, 0, 26)
@@ -486,18 +482,15 @@ function AnsUI:CreateWindow(config)
         local query = string.lower(SearchBox.Text)
         for _, child in ipairs(GridFrame:GetChildren()) do
             if child:IsA("TextButton") then
-                if query == "" or string.find(string.lower(child.Name), query) then
-                    child.Visible = true
-                else
-                    child.Visible = false
-                end
+                child.Visible = (query == "" or string.find(string.lower(child.Name), query) ~= nil)
             end
         end
     end)
 
     StartBtn.MouseButton1Click:Connect(function()
-        TweenService:Create(WelcomeFrame, TweenInfo.new(0.2), {Position = UDim2.new(-1, 0, 0, 0)}):Play()
-        task.wait(0.2)
+        local tw = TweenService:Create(WelcomeFrame, TweenInfo.new(0.2), {Position = UDim2.new(-1, 0, 0, 0)})
+        tw:Play()
+        tw.Completed:Wait()
         WelcomeFrame.Visible = false
         SearchContainer.Visible = true
         GridFrame.Position = UDim2.new(1, 0, 0, 32)
@@ -566,7 +559,7 @@ function AnsUI:CreateWindow(config)
     end)
 
     ---------------------------------------------------------
-    -- 6. BỘ HÀM TẠO COMPONENT HOÀN CHỈNH NÂNG CẤP V2.8.5
+    -- 6. BỘ HÀM TẠO COMPONENT
     ---------------------------------------------------------
     local UIBuilder = {}
     local SavedConfigData = {}
@@ -749,6 +742,8 @@ function AnsUI:CreateWindow(config)
         Instance.new("UICorner", Thumb).CornerRadius = UDim.new(1, 0)
 
         local sliding = false
+        local sliderChangedConn, sliderEndedConn
+
         local function setSliderValue(val, animate)
             val = math.clamp(val, minVal, maxVal)
             currVal = val
@@ -775,20 +770,22 @@ function AnsUI:CreateWindow(config)
                 TweenService:Create(Thumb, TweenInfo.new(0.15), {Size = UDim2.new(0, 22, 0, 22)}):Play()
                 local pos = math.clamp((input.Position.X - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
                 setSliderValue(math.floor(minVal + (maxVal - minVal) * pos), false)
-            end
-        end)
 
-        UserInputService.InputEnded:Connect(function(input)
-            if sliding and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
-                sliding = false
-                TweenService:Create(Thumb, TweenInfo.new(0.15), {Size = UDim2.new(0, 18, 0, 18)}):Play()
-            end
-        end)
+                sliderChangedConn = UserInputService.InputChanged:Connect(function(moveInput)
+                    if sliding and (moveInput.UserInputType == Enum.UserInputType.MouseMovement or moveInput.UserInputType == Enum.UserInputType.Touch) then
+                        local movePos = math.clamp((moveInput.Position.X - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
+                        setSliderValue(math.floor(minVal + (maxVal - minVal) * movePos), false)
+                    end
+                end)
 
-        UserInputService.InputChanged:Connect(function(input)
-            if sliding and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-                local pos = math.clamp((input.Position.X - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
-                setSliderValue(math.floor(minVal + (maxVal - minVal) * pos), false)
+                sliderEndedConn = UserInputService.InputEnded:Connect(function(endInput)
+                    if sliding and (endInput.UserInputType == Enum.UserInputType.MouseButton1 or endInput.UserInputType == Enum.UserInputType.Touch) then
+                        sliding = false
+                        TweenService:Create(Thumb, TweenInfo.new(0.15), {Size = UDim2.new(0, 18, 0, 18)}):Play()
+                        if sliderChangedConn then sliderChangedConn:Disconnect() end
+                        if sliderEndedConn then sliderEndedConn:Disconnect() end
+                    end
+                end)
             end
         end)
     end
@@ -1087,24 +1084,36 @@ function AnsUI:CreateWindow(config)
         MainBtn.TextXAlignment = Enum.TextXAlignment.Left
         MainBtn.Parent = DropFrame
 
+        local DropContainer = Instance.new("ScrollingFrame")
+        DropContainer.Size = UDim2.new(1, 0, 1, -36)
+        DropContainer.Position = UDim2.new(0, 0, 0, 36)
+        DropContainer.BackgroundTransparency = 1
+        DropContainer.ScrollBarThickness = 2
+        DropContainer.CanvasSize = UDim2.new(0, 0, 0, #items * 28)
+        DropContainer.Parent = DropFrame
+
+        local DropLayout = Instance.new("UIListLayout")
+        DropLayout.Padding = UDim.new(0, 2)
+        DropLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        DropLayout.Parent = DropContainer
+
         local opened = false
-        local containerHeight = 36 + (#items * 30)
+        local maxHeight = math.min(180, 36 + (#items * 28))
 
         MainBtn.MouseButton1Click:Connect(function()
             opened = not opened
-            TweenService:Create(DropFrame, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, opened and containerHeight or 36)}):Play()
+            TweenService:Create(DropFrame, TweenInfo.new(0.2), {Size = UDim2.new(1, 0, 0, opened and maxHeight or 36)}):Play()
         end)
 
-        for i, itemText in ipairs(items) do
+        for _, itemText in ipairs(items) do
             local ItemBtn = Instance.new("TextButton")
             ItemBtn.Size = UDim2.new(1, -16, 0, 26)
-            ItemBtn.Position = UDim2.new(0, 8, 0, 36 + ((i - 1) * 30))
             ItemBtn.Text = tostring(itemText)
             ItemBtn.TextColor3 = Color3.fromRGB(200, 200, 220)
             ItemBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 60)
             ItemBtn.TextSize = 12
             ItemBtn.Font = Enum.Font.SourceSans
-            ItemBtn.Parent = DropFrame
+            ItemBtn.Parent = DropContainer
 
             Instance.new("UICorner", ItemBtn).CornerRadius = UDim.new(0, 4)
 
@@ -1175,7 +1184,8 @@ function AnsUI:CreateWindow(config)
             ModalGui.Parent = ScreenGui
 
             Instance.new("UICorner", ModalGui).CornerRadius = UDim.new(0, 8)
-            Instance.new("UIStroke", ModalGui).Color = themeColor
+            local stroke = Instance.new("UIStroke", ModalGui)
+            stroke.Color = themeColor
 
             local function updateColor(col)
                 currentColor = col
@@ -1297,8 +1307,9 @@ function AnsUI:CreateWindow(config)
 
         task.delay(duration, function()
             if NotifFrame and NotifFrame.Parent then
-                TweenService:Create(NotifFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {BackgroundTransparency = 1}):Play()
-                task.wait(0.3)
+                local tw = TweenService:Create(NotifFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {BackgroundTransparency = 1})
+                tw:Play()
+                tw.Completed:Wait()
                 NotifFrame:Destroy()
             end
         end)
@@ -1384,7 +1395,7 @@ function AnsUI:CreateWindow(config)
     end
 
     ---------------------------------------------------------
-    -- 8. TẠO CARD TAB & CÁC HÀM GỌI CÀI ĐẶT
+    -- 8. TẠO CARD TAB & SETTINGS
     ---------------------------------------------------------
     function WindowObj:AddSettingButton(opt) UIBuilder.CreateButton(SettingsPage, opt) end
     function WindowObj:AddSettingToggle(opt) UIBuilder.CreateToggle(SettingsPage, opt) end
@@ -1478,7 +1489,7 @@ function AnsUI:CreateWindow(config)
     end
 
     ---------------------------------------------------------
-    -- 9. LƯU / ĐỌC CONFIG HOÀN CHỈNH (JSON FILE)
+    -- 9. LƯU / ĐỌC CONFIG (JSON FILE)
     ---------------------------------------------------------
     function WindowObj:SaveConfig()
         local success, err = pcall(function()
