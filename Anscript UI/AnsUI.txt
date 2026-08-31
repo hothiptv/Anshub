@@ -1,0 +1,231 @@
+---------------------------------------------------------
+-- ANS HUB - SỬ DỤNG ANSUI FRAMEWORK V2.7
+-- LINK THƯ VIỆN: https://github.com/hothiptv/Anshub/raw/refs/heads/main/Anscript%20UI/AnsUI
+---------------------------------------------------------
+
+-- 1. KẾT NỐI VÀ TẢI THƯ VIỆN ANSUI
+local libraryUrl = "https://github.com/hothiptv/Anshub/raw/refs/heads/main/Anscript%20UI/AnsUI"
+local success, AnsUI = pcall(function()
+    return loadstring(game:HttpGet(libraryUrl))()
+end)
+
+if not success or not AnsUI then
+    warn("[Ans Hub Error] Không thể tải thư viện AnsUI từ GitHub! Vui lòng kiểm tra lại kết nối mạng hoặc link Raw.")
+    return
+end
+
+---------------------------------------------------------
+-- 2. KHỞI TẠO CỬA SỔ CHÍNH (WINDOW)
+---------------------------------------------------------
+local Window = AnsUI:CreateWindow({
+    Name = "Ans Hub",                           -- Tên Hub hiển thị
+    Author = "Hothiptv",                        -- Tên tác giả
+    Tag = "V2.7 Official",                      -- Nhãn phiên bản
+    ThemeColor = Color3.fromRGB(60, 120, 255)   -- Màu chủ đạo (Xanh dương)
+})
+
+---------------------------------------------------------
+-- 3. QUẢN LÝ CẤU HÌNH (CONFIG SYSTEM)
+---------------------------------------------------------
+local ConfigFile = "AnsHub_Config"
+local myConfig = {
+    WalkSpeed = 16,
+    JumpPower = 50,
+    AutoFarm = false,
+    KillAura = false,
+    ESP = false
+}
+
+-- Đọc cấu hình đã lưu trước đó nếu có
+local loadedData = Window:LoadConfig(ConfigFile)
+if loadedData then
+    for key, value in pairs(loadedData) do
+        myConfig[key] = value
+    end
+end
+
+local function SaveCurrentConfig()
+    Window:SaveConfig(ConfigFile, myConfig)
+end
+
+---------------------------------------------------------
+-- 4. TẠO CÁC CARD TAB (TRANG TÍNH NĂNG)
+---------------------------------------------------------
+
+-- TAB 1: MAIN FARM
+local MainTab = Window:CreateCardTab({
+    Name = "Main Farm",
+    Icon = "6031075931"
+})
+
+-- TAB 2: PLAYER
+local PlayerTab = Window:CreateCardTab({
+    Name = "Người Chơi",
+    Icon = "6031075931"
+})
+
+-- TAB 3: VISUALS / ESP
+local VisualTab = Window:CreateCardTab({
+    Name = "Hiển Thị",
+    Icon = "6031075931"
+})
+
+---------------------------------------------------------
+-- 5. NỘI DUNG TAB 1: MAIN FARM
+---------------------------------------------------------
+local StatusLabel = MainTab:CreateLabel({
+    Name = "Trạng Thái Script",
+    Text = "Đang chờ kích hoạt tính năng...",
+    TitleColor = Color3.fromRGB(255, 200, 50)
+})
+
+MainTab:CreateToggle({
+    Name = "Tự Động Farm (Auto Farm)",
+    DefaultValue = myConfig.AutoFarm,
+    Callback = function(state)
+        myConfig.AutoFarm = state
+        SaveCurrentConfig()
+        
+        if state then
+            StatusLabel:SetText("Đang thực thi: Auto Farm Level...")
+            Window:Notify({Title = "Auto Farm", Text = "Đã BẬT Auto Farm!", Duration = 2})
+        else
+            StatusLabel:SetText("Đã dừng Auto Farm.")
+            Window:Notify({Title = "Auto Farm", Text = "Đã TẮT Auto Farm!", Duration = 2})
+        end
+    end
+})
+
+MainTab:CreateToggle({
+    Name = "Tự Động Đánh Quái (Kill Aura)",
+    DefaultValue = myConfig.KillAura,
+    Callback = function(state)
+        myConfig.KillAura = state
+        SaveCurrentConfig()
+    end
+})
+
+MainTab:CreateButton({
+    Name = "Gom Quái Lại Gần (Bring Mobs)",
+    Callback = function()
+        Window:PopUp({
+            Title = "Xác Nhận",
+            Text = "Bạn có chắc chắn muốn gom toàn bộ quái lại vị trí hiện tại không?",
+            Callback = function(confirmed)
+                if confirmed then
+                    Window:Notify({Title = "Thành Công", Text = "Đã gom quái!", Duration = 3})
+                end
+            end
+        })
+    end
+})
+
+---------------------------------------------------------
+-- 6. NỘI DUNG TAB 2: PLAYER
+---------------------------------------------------------
+PlayerTab:CreateSlider({
+    Name = "Tốc Độ Di Chuyển (WalkSpeed)",
+    Range = {16, 250},
+    DefaultValue = myConfig.WalkSpeed,
+    Callback = function(value)
+        myConfig.WalkSpeed = value
+        SaveCurrentConfig()
+        
+        local char = game.Players.LocalPlayer.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.WalkSpeed = value
+        end
+    end
+})
+
+PlayerTab:CreateSlider({
+    Name = "Độ Cao Nhảy (JumpPower)",
+    Range = {50, 300},
+    DefaultValue = myConfig.JumpPower,
+    Callback = function(value)
+        myConfig.JumpPower = value
+        SaveCurrentConfig()
+        
+        local char = game.Players.LocalPlayer.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.UseJumpPower = true
+            char.Humanoid.JumpPower = value
+        end
+    end
+})
+
+PlayerTab:CreateButton({
+    Name = "Reset Nhân Vật Mặc Định",
+    Callback = function()
+        local char = game.Players.LocalPlayer.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.WalkSpeed = 16
+            char.Humanoid.JumpPower = 50
+            Window:Notify({Title = "Player", Text = "Đã khôi phục tốc độ ban đầu!", Duration = 2})
+        end
+    end
+})
+
+---------------------------------------------------------
+-- 7. NỘI DUNG TAB 3: VISUALS
+---------------------------------------------------------
+VisualTab:CreateToggle({
+    Name = "Hiển Thị Người Chơi (Player ESP)",
+    DefaultValue = myConfig.ESP,
+    Callback = function(state)
+        myConfig.ESP = state
+        SaveCurrentConfig()
+    end
+})
+
+VisualTab:CreateLabelT({
+    Name = "Lưu ý: Tính năng ESP có thể giảm FPS trên thiết bị yếu.",
+    Color = Color3.fromRGB(255, 100, 100)
+})
+
+---------------------------------------------------------
+-- 8. THÊM TÙY CHỈNH VÀO TRANG CÀI ĐẶT (SETTINGS)
+---------------------------------------------------------
+Window:AddSettingLabel({
+    Name = "Ans Hub Settings",
+    Text = "Quản lý hệ thống & Lưu trữ"
+})
+
+Window:AddSettingButton({
+    Name = "Lưu Cấu Hình Thủ Công",
+    Callback = function()
+        SaveCurrentConfig()
+        Window:Notify({Title = "Config", Text = "Đã lưu cài đặt vào AnsHub_Config.json!", Duration = 3})
+    end
+})
+
+Window:AddSettingButton({
+    Name = "Xóa Cấu Hình Về Mặc Định",
+    Callback = function()
+        Window:PopUp({
+            Title = "Xóa Config",
+            Text = "Bạn có muốn xóa toàn bộ cấu hình đã lưu không?",
+            Callback = function(confirmed)
+                if confirmed then
+                    Window:SaveConfig(ConfigFile, {
+                        WalkSpeed = 16,
+                        JumpPower = 50,
+                        AutoFarm = false,
+                        KillAura = false,
+                        ESP = false
+                    })
+                    Window:Notify({Title = "Config", Text = "Đã reset cấu hình!", Duration = 3})
+                end
+            end
+        })
+    end
+})
+
+---------------------------------------------------------
+-- 9. THÔNG BÁO HOÀN TẤT TẢI SCRIPT
+---------------------------------------------------------
+Window:Notify({
+    Title = "Ans Hub V2.7",
+    Text = "Đã tải thành công giao diện!",
+    Duration = 4
+})
